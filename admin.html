@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Anvakard Main — Admin Command Center</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #0f1014;
+      --surface-2: #16181f;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-gold: rgba(245, 197, 99, 0.28);
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --gold: #f5c563;
+      --gold-deep: #d4a138;
+      --emerald: #34d399;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(245, 197, 99, 0.08), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(52, 211, 153, 0.05), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fbe19c 0%, #f5c563 50%, #c9942a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(22, 24, 31, 0.92), rgba(13, 14, 18, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .card-gold { border-color: var(--border-gold); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.22); background: #1e212b; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f8d884, #d4a138);
+      color: #0b0b0e; border-color: transparent;
+    }
+    .btn-gold:hover { filter: brightness(1.07); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+    .input, .select {
+      background: #090a0d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 12px; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--gold); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .b-green { background: rgba(52,211,153,0.14); color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+    .b-gold { background: rgba(245,197,99,0.14); color: #fde68a; border-color: rgba(245,197,99,0.32); }
+    .b-red { background: rgba(248,113,113,0.14); color: #fca5a5; border-color: rgba(248,113,113,0.32); }
+    .b-blue { background: rgba(96,165,250,0.14); color: #93c5fd; border-color: rgba(96,165,250,0.32); }
+    .b-zinc { background: rgba(255,255,255,0.06); color: #d1d5db; border-color: rgba(255,255,255,0.12); }
+
+    /* Layout */
+    .shell { max-width: 1440px; margin: 0 auto; padding: 16px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(7,7,9,0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      height: 36px; padding: 0 10px; border-radius: 10px;
+      background: linear-gradient(135deg, #fbe19c, #d4a138 65%, #9a6c17);
+      color: #09090b; font-weight: 800; font-family: Georgia, serif; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 18px rgba(245,197,99,0.22);
+    }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 6px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--muted); background: transparent; border: 1px solid transparent;
+      cursor: pointer; white-space: nowrap; transition: 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f8d884, #d4a138); color: #09090b;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px;
+    }
+    .kpi { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .section-title { font-size: 13px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .funnel-row { margin-bottom: 11px; }
+    .funnel-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .bar-bg { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+    th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: rgba(255,255,255,0.02); position: sticky; top: 0; }
+    tr:hover td { background: rgba(255,255,255,0.025); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .gate {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-box { max-width: 440px; width: 100%; padding: 28px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-panel {
+      max-width: 760px; width: 100%; max-height: 88dvh; overflow-y: auto; padding: 22px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #181b24; border: 1px solid var(--border-gold); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      z-index: 80; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Gate -->
+  <div id="login-gate" class="gate">
+    <div class="card card-gold gate-box">
+      <div class="brand" style="margin-bottom: 18px;">
+        <div class="brand-mark">A)))</div>
+        <div>
+          <div style="font-weight:800;font-size:17px;">Anvakard <span class="gold-text">Main</span></div>
+          <div style="font-size:11px;color:var(--muted);">Founder Admin Command Center</div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 16px;">
+        Enter your Cloudflare Worker <span class="mono" style="color:var(--gold);">ADMIN_API_KEY</span> to load live customers, orders, Auto-Pay mandates, conversion analytics, ID verifications, cards, scans, and leads.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="api-url-input" style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Worker API Base URL</label>
+          <input id="api-url-input" class="input" style="width:100%;" value="https://anvakard-api.sainishith2026.workers.dev" />
+        </div>
+        <div>
+          <label for="admin-key-input" style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Admin Secret Key</label>
+          <input id="admin-key-input" type="password" class="input" style="width:100%;" placeholder="Paste ADMIN_API_KEY" onkeydown="if(event.key==='Enter') loginAdmin()" />
+        </div>
+        <div id="login-error" class="hidden" style="font-size:11px;color:var(--red);background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.28);padding:8px 10px;border-radius:8px;"></div>
+        <button type="button" id="login-btn" onclick="loginAdmin()" class="btn btn-gold" style="padding:11px 16px;font-size:13px;">Unlock Admin Panel</button>
+      </div>
+      <p style="font-size:10px;color:var(--muted);margin:14px 0 0;line-height:1.5;">
+        Stored only in <span class="mono">sessionStorage</span> for this browser tab. Set the secret via <span class="mono">wrangler secret put ADMIN_API_KEY</span>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Admin App -->
+  <div id="admin-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">A)))</div>
+          <div>
+            <div style="font-weight:800;font-size:15px;">Anvakard <span class="gold-text">Main</span> Admin</div>
+            <div id="last-sync-text" style="font-size:11px;color:var(--muted);">Waiting for sync...</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="loadAdminData()" class="btn btn-sm">↻ Refresh Live Data</button>
+          <button type="button" onclick="exportAllCsv()" class="btn btn-sm btn-gold">⬇ Export Orders CSV</button>
+          <button type="button" onclick="logoutAdmin()" class="btn btn-sm" style="color:var(--red);">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <nav class="tabs" id="admin-tabs">
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview &amp; Analytics</button>
+        <button class="tab-btn" data-tab="customers" onclick="switchTab('customers')">Customers</button>
+        <button class="tab-btn" data-tab="orders" onclick="switchTab('orders')">Orders &amp; Payments</button>
+        <button class="tab-btn" data-tab="subscriptions" onclick="switchTab('subscriptions')">Subscriptions &amp; Auto-Pay</button>
+        <button class="tab-btn" data-tab="verifications" onclick="switchTab('verifications')">ID Verifications</button>
+        <button class="tab-btn" data-tab="cards" onclick="switchTab('cards')">Cards</button>
+        <button class="tab-btn" data-tab="leads" onclick="switchTab('leads')">Leads &amp; Scans</button>
+      </nav>
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview" style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="card" style="padding:18px;">
+            <h2 class="section-title"><span>Customer Conversion Funnel</span><span id="funnel-rate-badge" class="badge b-gold">0% Conv.</span></h2>
+            <div id="funnel-container"></div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <h2 class="section-title"><span>14-Day Revenue &amp; Signups</span><span style="font-size:11px;color:var(--muted);font-weight:500;">Paid INR</span></h2>
+            <div id="trend-chart"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="padding:18px;">
+            <h2 class="section-title"><span>Revenue by Plan</span></h2>
+            <div id="plan-breakdown"></div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <h2 class="section-title"><span>Hardware &amp; Fulfillment Mix</span></h2>
+            <div id="shipping-breakdown"></div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <h2 class="section-title"><span>Scan Channels &amp; Coupons</span></h2>
+            <div id="channel-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CUSTOMERS -->
+      <section id="tab-customers" class="hidden" style="margin-top:8px;">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:14px;">All Customers (<span id="cust-count">0</span>)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="cust-search" class="input" placeholder="Search name, email, phone..." oninput="renderCustomers()" />
+              <button type="button" onclick="exportTableCsv('customers')" class="btn btn-sm">⬇ CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th><th>Phone</th><th>Cards</th><th>Paid Orders</th><th>Total Spent</th><th>ID Verified</th><th>Auto-Pay</th><th>Joined</th><th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="cust-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ORDERS -->
+      <section id="tab-orders" class="hidden" style="margin-top:8px;">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:14px;">Orders &amp; Payment Status (<span id="ord-count">0</span>)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="ord-search" class="input" placeholder="Search order ID, email, slug..." oninput="renderOrders()" />
+              <select id="ord-status-filter" class="select" onchange="renderOrders()">
+                <option value="all">All Payment Status</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+              </select>
+              <select id="ord-ship-filter" class="select" onchange="renderOrders()">
+                <option value="all">All Fulfillment</option>
+                <option value="digital">Digital</option>
+                <option value="sticker">Sticker</option>
+                <option value="tag">NFC Tag</option>
+                <option value="pvc">PVC Card</option>
+              </select>
+              <button type="button" onclick="exportTableCsv('orders')" class="btn btn-sm">⬇ CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th><th>Customer</th><th>Plan / Cycle</th><th>Hardware</th><th>Total / GST</th><th>Coupon</th><th>Payment</th><th>Fulfillment Status</th><th>PIN / Date</th>
+                </tr>
+              </thead>
+              <tbody id="ord-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: SUBSCRIPTIONS -->
+      <section id="tab-subscriptions" class="hidden" style="margin-top:8px;">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:14px;">Subscriptions &amp; Auto-Pay Mandates (<span id="sub-count">0</span>)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="sub-status-filter" class="select" onchange="renderSubscriptions()">
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="payment_pending">Payment Pending</option>
+                <option value="past_due">Past Due</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button type="button" onclick="exportTableCsv('subscriptions')" class="btn btn-sm">⬇ CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order / Sub ID</th><th>Customer</th><th>Plan / Cycle</th><th>Intro → Renewal</th><th>Auto-Pay</th><th>Mandate</th><th>Next Billing</th><th>Status Action</th>
+                </tr>
+              </thead>
+              <tbody id="sub-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: VERIFICATIONS -->
+      <section id="tab-verifications" class="hidden" style="margin-top:8px;">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:14px;">Identity Verifications (<span id="verif-count">0</span>)</h2>
+            <button type="button" onclick="exportTableCsv('verifications')" class="btn btn-sm">⬇ CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Holder</th><th>Card Name</th><th>ID Type</th><th>Masked #</th><th>Doc Match</th><th>Parse Method</th><th>3rd Party</th><th>Status</th><th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="verif-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CARDS -->
+      <section id="tab-cards" class="hidden" style="margin-top:8px;">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:14px;">All Digital Cards (<span id="card-count">0</span>)</h2>
+            <input id="card-search" class="input" placeholder="Search name, slug, theme..." oninput="renderCards()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Card Name</th><th>Owner</th><th>Slug / Link</th><th>Theme</th><th>Material / Design</th><th>Scans</th><th>Verified</th><th>Status</th><th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="card-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: LEADS & SCANS -->
+      <section id="tab-leads" class="hidden" style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:14px;">Captured Leads (<span id="lead-count">0</span>)</h2>
+            <button type="button" onclick="exportTableCsv('leads')" class="btn btn-sm">⬇ Export Leads CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Phone</th><th>Message</th><th>Card</th><th>Captured At</th></tr>
+              </thead>
+              <tbody id="lead-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <h2 style="margin:0;font-size:14px;">Recent Scan Events (<span id="scan-count">0</span>)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Card</th><th>Channel</th><th>Timestamp</th></tr>
+              </thead>
+              <tbody id="scan-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Customer Detail Modal -->
+  <div id="cust-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCustomerModal()">
+    <div class="card card-gold modal-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div>
+          <h3 id="cm-name" style="margin:0;font-size:16px;">Customer</h3>
+          <div id="cm-meta" style="font-size:11px;color:var(--muted);"></div>
+        </div>
+        <button type="button" onclick="closeCustomerModal()" class="btn btn-sm">Close</button>
+      </div>
+      <div id="cm-body" style="display:flex;flex-direction:column;gap:14px;font-size:12px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    let ADMIN_DATA = null;
+    let API_BASE = 'https://anvakard-api.sainishith2026.workers.dev';
+    let ADMIN_KEY = '';
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    const fmtDate = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    };
+    const fmtDateTime = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? '—' : d.toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function profileMap() {
+      const m = {};
+      (ADMIN_DATA?.profiles || []).forEach(p => { m[p.id] = p; });
+      return m;
+    }
+
+    function cardMap() {
+      const m = {};
+      (ADMIN_DATA?.cards || []).forEach(c => { m[c.id] = c; });
+      return m;
+    }
+
+    async function loginAdmin() {
+      const url = (document.getElementById('api-url-input').value || '').trim().replace(/\/+$/, '');
+      const key = (document.getElementById('admin-key-input').value || '').trim();
+      const err = document.getElementById('login-error');
+      err.classList.add('hidden');
+      if (!url || !key) {
+        err.textContent = 'Please enter both API URL and Admin Secret Key.';
+        err.classList.remove('hidden');
+        return;
+      }
+      API_BASE = url;
+      ADMIN_KEY = key;
+      const btn = document.getElementById('login-btn');
+      btn.textContent = 'Verifying...';
+      btn.disabled = true;
+      const ok = await loadAdminData(true);
+      btn.textContent = 'Unlock Admin Panel';
+      btn.disabled = false;
+      if (ok) {
+        sessionStorage.setItem('ak_admin_url', API_BASE);
+        sessionStorage.setItem('ak_admin_key', ADMIN_KEY);
+        document.getElementById('login-gate').classList.add('hidden');
+        document.getElementById('admin-app').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('ak_admin_key');
+      ADMIN_KEY = '';
+      ADMIN_DATA = null;
+      document.getElementById('admin-app').classList.add('hidden');
+      document.getElementById('login-gate').classList.remove('hidden');
+      document.getElementById('admin-key-input').value = '';
+    }
+
+    async function loadAdminData(fromLogin = false) {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/data`, {
+          headers: { 'X-Admin-Key': ADMIN_KEY },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const msg = data.error || `Request failed (${res.status})`;
+          if (fromLogin) {
+            const err = document.getElementById('login-error');
+            err.textContent = msg;
+            err.classList.remove('hidden');
+          } else {
+            showToast(msg);
+          }
+          return false;
+        }
+        ADMIN_DATA = data;
+        document.getElementById('last-sync-text').textContent = `Synced ${fmtDateTime(data.generatedAt)} · Live Supabase Data`;
+        renderAll();
+        if (!fromLogin) showToast('Live data refreshed!');
+        return true;
+      } catch (e) {
+        const msg = 'Network error reaching Cloudflare Worker API.';
+        if (fromLogin) {
+          const err = document.getElementById('login-error');
+          err.textContent = msg;
+          err.classList.remove('hidden');
+        } else showToast(msg);
+        return false;
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['overview','customers','orders','subscriptions','verifications','cards','leads'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function renderAll() {
+      if (!ADMIN_DATA) return;
+      renderOverview();
+      renderCustomers();
+      renderOrders();
+      renderSubscriptions();
+      renderVerifications();
+      renderCards();
+      renderLeadsAndScans();
+    }
+
+    function renderOverview() {
+      const k = ADMIN_DATA.kpis || {};
+      const f = ADMIN_DATA.funnel || {};
+
+      const cards = [
+        { label:'Total Revenue', val: inr(k.totalRevenueInr), sub:`Includes ${inr(k.totalGstInr)} GST`, color:'gold-text' },
+        { label:'Est. MRR / ARR', val: inr(k.mrrInr), sub:`ARR: ${inr(k.arrInr)}`, color:'' },
+        { label:'Customers', val: k.totalCustomers ?? 0, sub:`${k.paidCustomers ?? 0} paid (${f.conversionRatePct ?? 0}% conv.)`, color:'' },
+        { label:'Orders', val: k.paidOrders ?? 0, sub:`${k.pendingOrders ?? 0} pending · ${k.failedOrders ?? 0} failed`, color:'' },
+        { label:'Auto-Pay Active', val: k.autopayActive ?? 0, sub:`${k.activeSubscriptions ?? 0} active subs · ${k.pendingRenewals ?? 0} due`, color:'' },
+        { label:'Pending Shipments', val: k.pendingShipments ?? 0, sub:'Physical cards/tags not delivered', color:'' },
+        { label:'Total Scans', val: k.totalScans ?? 0, sub:`${k.totalCards ?? 0} cards created`, color:'' },
+        { label:'Leads & Verifications', val: k.totalLeads ?? 0, sub:`${k.totalVerifications ?? 0} ID checks logged`, color:'' },
+      ];
+      document.getElementById('kpi-grid').innerHTML = cards.map(c => `
+        <div class="card kpi">
+          <div class="kpi-label">${esc(c.label)}</div>
+          <div class="kpi-val ${c.color}">${esc(c.val)}</div>
+          <div class="kpi-sub">${esc(c.sub)}</div>
+        </div>
+      `).join('');
+
+      // Funnel
+      document.getElementById('funnel-rate-badge').textContent = `${f.conversionRatePct ?? 0}% Conv.`;
+      const base = Math.max(1, f.registered || 0);
+      const steps = [
+        { label:'1. Signed Up', val: f.registered || 0, color:'#60a5fa' },
+        { label:'2. Created a Card', val: f.cardCreated || 0, color:'#a78bfa' },
+        { label:'3. ID Verified', val: f.idVerified || 0, color:'#fbbf24' },
+        { label:'4. Paid Customer', val: f.paidCustomer || 0, color:'#34d399' },
+        { label:'5. Auto-Pay Mandate Active', val: f.autopayActive || 0, color:'#f5c563' },
+      ];
+      document.getElementById('funnel-container').innerHTML = steps.map(s => {
+        const pct = f.registered ? Math.round((s.val / base) * 100) : 0;
+        return `
+          <div class="funnel-row">
+            <div class="funnel-meta"><span>${esc(s.label)}</span><strong>${s.val} (${pct}%)</strong></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${s.color};"></div></div>
+          </div>`;
+      }).join('');
+
+      // 14-Day Trend SVG
+      const trend = ADMIN_DATA.dailyTrend || [];
+      const maxRev = Math.max(100, ...trend.map(t => t.revenueInr || 0));
+      const bw = 28, gap = 8, h = 135;
+      const svgW = trend.length * (bw + gap) + 12;
+      const bars = trend.map((t, i) => {
+        const bh = Math.max(4, Math.round(((t.revenueInr || 0) / maxRev) * (h - 28)));
+        const x = 6 + i * (bw + gap);
+        const y = h - 22 - bh;
+        const lbl = t.date.slice(5);
+        return `
+          <g>
+            <title>${t.date}: ${inr(t.revenueInr)} (${t.paidCount} paid, ${t.signups} signups)</title>
+            <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${t.revenueInr > 0 ? '#f5c563' : 'rgba(255,255,255,0.08)'}" />
+            <text x="${x + bw/2}" y="${h - 6}" font-size="8.5" text-anchor="middle" fill="#9ca3af">${lbl}</text>
+          </g>`;
+      }).join('');
+      document.getElementById('trend-chart').innerHTML = `<div style="overflow-x:auto;"><svg viewBox="0 0 ${svgW} ${h}" style="width:100%;min-width:420px;height:150px;">${bars}</svg></div>`;
+
+      // Breakdowns
+      const planLabels = { basic:'7-Day Trial / Basic', pro:'Pro Monthly', pro_annual:'Pro Annual', custom:'Teams' };
+      const bp = ADMIN_DATA.byPlan || {};
+      const bpEntries = Object.entries(bp);
+      document.getElementById('plan-breakdown').innerHTML = bpEntries.length
+        ? bpEntries.map(([k, v]) => `
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;">
+              <span>${esc(planLabels[k] || k)} <span style="color:var(--muted);">(${v.count})</span></span>
+              <strong class="gold-text">${inr(v.revenueInr)}</strong>
+            </div>`).join('')
+        : '<div style="font-size:12px;color:var(--muted);">No paid orders yet.</div>';
+
+      const bs = ADMIN_DATA.byShipping || {};
+      const bsEntries = Object.entries(bs);
+      document.getElementById('shipping-breakdown').innerHTML = bsEntries.length
+        ? bsEntries.map(([k, v]) => `
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;">
+              <span style="text-transform:capitalize;">${esc(k)}</span><strong>${v} orders</strong>
+            </div>`).join('')
+        : '<div style="font-size:12px;color:var(--muted);">No fulfillment records yet.</div>';
+
+      const ch = ADMIN_DATA.byChannel || { nfc:0, qr:0, link:0 };
+      const cp = Object.entries(ADMIN_DATA.byCoupon || {});
+      document.getElementById('channel-breakdown').innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <span class="badge b-gold">NFC: ${ch.nfc || 0}</span>
+          <span class="badge b-blue">QR: ${ch.qr || 0}</span>
+          <span class="badge b-zinc">Link: ${ch.link || 0}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Coupons Used</div>
+        ${cp.length ? cp.map(([code, cnt]) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span class="mono">${esc(code)}</span><strong>${cnt}×</strong></div>`).join('') : '<div style="font-size:12px;color:var(--muted);">No coupons redeemed yet.</div>'}
+      `;
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('cust-search')?.value || '').toLowerCase().trim();
+      const rows = (ADMIN_DATA.profiles || []).filter(p => {
+        if (!q) return true;
+        return [p.full_name, p.email, p.phone].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      document.getElementById('cust-count').textContent = rows.length;
+      document.getElementById('cust-tbody').innerHTML = rows.map(p => {
+        const uCards = (ADMIN_DATA.cards || []).filter(c => c.user_id === p.id);
+        const uPaid = (ADMIN_DATA.orders || []).filter(o => o.user_id === p.id && o.payment_status === 'paid');
+        const spent = uPaid.reduce((s, o) => s + (Number(o.total_inr) || 0), 0);
+        const verified = (ADMIN_DATA.verifications || []).some(v => v.user_id === p.id && v.verification_status === 'verified');
+        const autoOn = (ADMIN_DATA.subscriptions || []).some(s => s.user_id === p.id && s.status === 'active' && s.autopay_enabled);
+        return `
+          <tr>
+            <td><div style="font-weight:600;">${esc(p.full_name || '—')}</div><div style="font-size:11px;color:var(--muted);">${esc(p.email)}</div></td>
+            <td class="mono">${esc(p.phone || '—')}</td>
+            <td>${uCards.length}</td>
+            <td>${uPaid.length}</td>
+            <td><strong>${inr(spent)}</strong></td>
+            <td>${verified ? '<span class="badge b-green">Verified</span>' : '<span class="badge b-zinc">No</span>'}</td>
+            <td>${autoOn ? '<span class="badge b-gold">Active</span>' : '<span class="badge b-zinc">Off</span>'}</td>
+            <td>${fmtDate(p.created_at)}</td>
+            <td><button class="btn btn-sm" onclick="openCustomerModal('${esc(p.id)}')">View</button></td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No matching customers found.</td></tr>';
+    }
+
+    function openCustomerModal(userId) {
+      const p = (ADMIN_DATA.profiles || []).find(x => x.id === userId);
+      if (!p) return;
+      const uOrders = (ADMIN_DATA.orders || []).filter(o => o.user_id === userId);
+      const uCards = (ADMIN_DATA.cards || []).filter(c => c.user_id === userId);
+      const uSubs = (ADMIN_DATA.subscriptions || []).filter(s => s.user_id === userId);
+      const uVer = (ADMIN_DATA.verifications || []).filter(v => v.user_id === userId);
+      document.getElementById('cm-name').textContent = p.full_name || p.email;
+      document.getElementById('cm-meta').textContent = `${p.email} · ${p.phone || 'No phone'} · Joined ${fmtDate(p.created_at)}`;
+      document.getElementById('cm-body').innerHTML = `
+        <div><strong>Orders (${uOrders.length})</strong><div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">${uOrders.map(o => `<div class="card" style="padding:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span class="mono">${esc(o.id)}</span><span>${esc(o.plan)} (${esc(o.shipping_mode)})</span><strong>${inr(o.total_inr)}</strong><span class="badge ${o.payment_status==='paid'?'b-green':o.payment_status==='failed'?'b-red':'b-gold'}">${esc(o.payment_status)}</span></div>`).join('') || '<div style="color:var(--muted);">No orders.</div>'}</div></div>
+        <div><strong>Cards (${uCards.length})</strong><div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">${uCards.map(c => `<div class="card" style="padding:10px;display:flex;justify-content:space-between;"><span>${esc(c.card_data?.name || c.slug)} (${esc(c.occupation_id)})</span><a href="https://anvakard.algowisetech.com/?u=${encodeURIComponent(c.slug)}" target="_blank" style="color:var(--gold);" class="mono">?u=${esc(c.slug)}</a></div>`).join('') || '<div style="color:var(--muted);">No cards.</div>'}</div></div>
+        <div><strong>Subscriptions (${uSubs.length})</strong><div style="margin-top:6px;">${uSubs.map(s => `<div class="card" style="padding:10px;margin-bottom:6px;">${esc(s.plan)} · ${inr(s.renewal_rate_inr)} · Status: <strong>${esc(s.status)}</strong> · Mandate: ${esc(s.razorpay_mandate_status || '—')}</div>`).join('') || '<div style="color:var(--muted);">No subscriptions.</div>'}</div></div>
+        <div><strong>ID Verifications (${uVer.length})</strong><div style="margin-top:6px;">${uVer.map(v => `<div class="card" style="padding:10px;margin-bottom:6px;">${esc(v.id_type)} · ${esc(v.id_holder_name)} (${esc(v.id_number_masked)}) · Match: ${v.doc_name_matched ? 'Yes' : 'No'}</div>`).join('') || '<div style="color:var(--muted);">No verifications.</div>'}</div></div>
+      `;
+      document.getElementById('cust-modal').classList.remove('hidden');
+    }
+    function closeCustomerModal() { document.getElementById('cust-modal').classList.add('hidden'); }
+
+    function renderOrders() {
+      const pm = profileMap();
+      const q = (document.getElementById('ord-search')?.value || '').toLowerCase().trim();
+      const st = document.getElementById('ord-status-filter')?.value || 'all';
+      const sh = document.getElementById('ord-ship-filter')?.value || 'all';
+      const rows = (ADMIN_DATA.orders || []).filter(o => {
+        if (st !== 'all' && o.payment_status !== st) return false;
+        if (sh !== 'all' && (o.shipping_mode || 'digital') !== sh) return false;
+        if (!q) return true;
+        const p = pm[o.user_id] || {};
+        return [o.id, o.display_slug, o.razorpay_payment_id, p.email, p.full_name].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      document.getElementById('ord-count').textContent = rows.length;
+      document.getElementById('ord-tbody').innerHTML = rows.map(o => {
+        const p = pm[o.user_id] || {};
+        const badgeCls = o.payment_status === 'paid' ? 'b-green' : o.payment_status === 'failed' ? 'b-red' : 'b-gold';
+        const ff = o.fulfillment_status || 'digital_active';
+        return `
+          <tr>
+            <td><div class="mono" style="font-weight:700;">${esc(o.id)}</div><div class="mono" style="color:var(--muted);">${esc(o.razorpay_payment_id || '—')}</div></td>
+            <td><div>${esc(p.full_name || '—')}</div><div style="font-size:11px;color:var(--muted);">${esc(p.email || o.user_id)}</div></td>
+            <td><span style="text-transform:uppercase;font-weight:600;">${esc(o.plan)}</span> · <span style="color:var(--muted);">${esc(o.billing_cycle || 'monthly')}</span></td>
+            <td><span style="text-transform:capitalize;">${esc(o.shipping_mode || 'digital')}</span></td>
+            <td><strong>${inr(o.total_inr)}</strong><div style="font-size:10px;color:var(--muted);">GST ${inr(o.gst_inr)}</div></td>
+            <td class="mono">${esc(o.promo_code || '—')}</td>
+            <td><span class="badge ${badgeCls}">${esc(o.payment_status)}</span></td>
+            <td>
+              <select class="select" style="padding:5px 8px;font-size:11px;" onchange="updateFulfillment('${esc(o.id)}', this.value)">
+                ${['digital_active','printing','shipped','delivered'].map(opt => `<option value="${opt}" ${ff===opt?'selected':''}>${opt.replace('_',' ')}</option>`).join('')}
+              </select>
+            </td>
+            <td><div class="mono">${esc(o.shipping_pincode || o.billing_pincode || '—')}</div><div style="font-size:10px;color:var(--muted);">${fmtDate(o.paid_at || o.created_at)}</div></td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No matching orders found.</td></tr>';
+    }
+
+    async function updateFulfillment(orderId, fulfillmentStatus) {
+      const res = await fetch(`${API_BASE}/api/admin/orders/fulfillment`, {
+        method: 'PATCH',
+        headers: { 'Content-Type':'application/json', 'X-Admin-Key': ADMIN_KEY },
+        body: JSON.stringify({ orderId, fulfillmentStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        const o = (ADMIN_DATA.orders || []).find(x => x.id === orderId);
+        if (o) o.fulfillment_status = fulfillmentStatus;
+        showToast(`Order ${orderId} updated → ${fulfillmentStatus}`);
+      } else showToast(data.error || 'Failed to update fulfillment');
+    }
+
+    function renderSubscriptions() {
+      const pm = profileMap();
+      const st = document.getElementById('sub-status-filter')?.value || 'all';
+      const rows = (ADMIN_DATA.subscriptions || []).filter(s => st === 'all' || s.status === st);
+      document.getElementById('sub-count').textContent = rows.length;
+      document.getElementById('sub-tbody').innerHTML = rows.map(s => {
+        const p = pm[s.user_id] || {};
+        return `
+          <tr>
+            <td><div class="mono" style="font-weight:600;">${esc(s.order_id || '—')}</div><div class="mono" style="color:var(--muted);">${esc(s.razorpay_subscription_id || 'no rzp sub')}</div></td>
+            <td><div>${esc(p.full_name || '—')}</div><div style="font-size:11px;color:var(--muted);">${esc(p.email || s.user_id)}</div></td>
+            <td><span style="text-transform:uppercase;font-weight:600;">${esc(s.plan)}</span> · ${esc(s.billing_cycle || 'monthly')}</td>
+            <td>${inr(s.intro_rate_inr)} → <strong>${inr(s.renewal_rate_inr)}</strong></td>
+            <td>${s.autopay_enabled ? '<span class="badge b-gold">ON</span>' : '<span class="badge b-zinc">OFF</span>'}</td>
+            <td><span class="badge ${s.razorpay_mandate_status==='active'?'b-green':s.razorpay_mandate_status==='halted'?'b-red':'b-zinc'}">${esc(s.razorpay_mandate_status || '—')}</span></td>
+            <td>${fmtDate(s.next_billing_at)}</td>
+            <td>
+              <select class="select" style="padding:5px 8px;font-size:11px;" onchange="updateSubStatus('${esc(s.id)}', this.value)">
+                ${['active','payment_pending','past_due','cancelled'].map(opt => `<option value="${opt}" ${s.status===opt?'selected':''}>${opt.replace('_',' ')}</option>`).join('')}
+              </select>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No subscriptions found.</td></tr>';
+    }
+
+    async function updateSubStatus(subscriptionId, status) {
+      const res = await fetch(`${API_BASE}/api/admin/subscriptions/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type':'application/json', 'X-Admin-Key': ADMIN_KEY },
+        body: JSON.stringify({ subscriptionId, status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        const s = (ADMIN_DATA.subscriptions || []).find(x => x.id === subscriptionId);
+        if (s) s.status = status;
+        showToast(`Subscription updated → ${status}`);
+      } else showToast(data.error || 'Failed to update subscription');
+    }
+
+    function renderVerifications() {
+      const rows = ADMIN_DATA.verifications || [];
+      document.getElementById('verif-count').textContent = rows.length;
+      document.getElementById('verif-tbody').innerHTML = rows.map(v => `
+        <tr>
+          <td><strong>${esc(v.id_holder_name)}</strong></td>
+          <td>${esc(v.card_holder_name)}</td>
+          <td style="text-transform:uppercase;">${esc(v.id_type)}</td>
+          <td class="mono">${esc(v.id_number_masked)}</td>
+          <td>${v.doc_name_matched ? '<span class="badge b-green">Matched</span>' : '<span class="badge b-red">Mismatch</span>'}</td>
+          <td class="mono">${esc(v.doc_parse_method || '—')}</td>
+          <td>${v.is_third_party ? '<span class="badge b-gold">Yes</span>' : 'No'}</td>
+          <td><span class="badge ${v.verification_status==='verified'?'b-green':'b-gold'}">${esc(v.verification_status)}</span></td>
+          <td>${fmtDate(v.verified_at || v.created_at)}</td>
+        </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No verifications logged yet.</td></tr>';
+    }
+
+    function renderCards() {
+      const pm = profileMap();
+      const sbc = ADMIN_DATA.scansByCard || {};
+      const q = (document.getElementById('card-search')?.value || '').toLowerCase().trim();
+      const rows = (ADMIN_DATA.cards || []).filter(c => {
+        if (!q) return true;
+        return [c.slug, c.occupation_id, c.card_data?.name, c.card_data?.company].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      document.getElementById('card-count').textContent = rows.length;
+      document.getElementById('card-tbody').innerHTML = rows.map(c => {
+        const p = pm[c.user_id] || {};
+        return `
+          <tr>
+            <td><strong>${esc(c.card_data?.name || 'Untitled')}</strong><div style="font-size:11px;color:var(--muted);">${esc(c.card_data?.title || '')}</div></td>
+            <td>${esc(p.full_name || p.email || '—')}</td>
+            <td><a href="https://anvakard.algowisetech.com/?u=${encodeURIComponent(c.slug)}" target="_blank" style="color:var(--gold);" class="mono">?u=${esc(c.slug)}</a></td>
+            <td style="text-transform:capitalize;">${esc(c.occupation_id)}</td>
+            <td style="font-size:11px;">${esc(c.material_id)} / ${esc(c.design_id)}</td>
+            <td><strong>${sbc[c.id] || 0}</strong></td>
+            <td>${c.verified_badge ? '<span class="badge b-green">Yes</span>' : '—'}</td>
+            <td><span class="badge ${c.status==='active'?'b-green':'b-zinc'}">${esc(c.status)}</span></td>
+            <td>${fmtDate(c.created_at)}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No cards found.</td></tr>';
+    }
+
+    function renderLeadsAndScans() {
+      const cm = cardMap();
+      const leads = ADMIN_DATA.leads || [];
+      document.getElementById('lead-count').textContent = leads.length;
+      document.getElementById('lead-tbody').innerHTML = leads.map(l => {
+        const c = cm[l.card_id] || {};
+        return `
+          <tr>
+            <td><strong>${esc(l.name)}</strong></td>
+            <td class="mono">${esc(l.phone || '—')}</td>
+            <td>${esc(l.message || '—')}</td>
+            <td class="mono">${esc(c.slug || l.card_id)}</td>
+            <td>${fmtDateTime(l.created_at)}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No leads captured yet.</td></tr>';
+
+      const scans = ADMIN_DATA.scans || [];
+      document.getElementById('scan-count').textContent = scans.length;
+      document.getElementById('scan-tbody').innerHTML = scans.slice(0, 120).map(s => {
+        const c = cm[s.card_id] || {};
+        return `
+          <tr>
+            <td class="mono">${esc(c.slug || s.card_id)}</td>
+            <td><span class="badge ${s.channel==='nfc'?'b-gold':s.channel==='qr'?'b-blue':'b-zinc'}">${esc(s.channel)}</span></td>
+            <td>${fmtDateTime(s.created_at)}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">No scan events yet.</td></tr>';
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const csv = [headers.map(csvEscape).join(','), ...rows.map(r => r.map(csvEscape).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    function exportAllCsv() { exportTableCsv('orders'); }
+
+    function exportTableCsv(kind) {
+      if (!ADMIN_DATA) return;
+      const pm = profileMap();
+      const stamp = new Date().toISOString().slice(0, 10);
+      if (kind === 'orders') {
+        downloadCsv(`anvakard-orders-${stamp}.csv`,
+          ['Order ID','Customer','Email','Plan','Cycle','Shipping','Subtotal','GST','Total','Coupon','Payment Status','Fulfillment','Razorpay Payment ID','PIN','Paid At'],
+          (ADMIN_DATA.orders || []).map(o => {
+            const p = pm[o.user_id] || {};
+            return [o.id, p.full_name, p.email, o.plan, o.billing_cycle, o.shipping_mode, o.subtotal_inr, o.gst_inr, o.total_inr, o.promo_code, o.payment_status, o.fulfillment_status, o.razorpay_payment_id, o.shipping_pincode || o.billing_pincode, o.paid_at || o.created_at];
+          })
+        );
+      } else if (kind === 'customers') {
+        downloadCsv(`anvakard-customers-${stamp}.csv`,
+          ['User ID','Name','Email','Phone','Joined'],
+          (ADMIN_DATA.profiles || []).map(p => [p.id, p.full_name, p.email, p.phone, p.created_at])
+        );
+      } else if (kind === 'subscriptions') {
+        downloadCsv(`anvakard-subscriptions-${stamp}.csv`,
+          ['Order ID','Rzp Sub ID','Email','Plan','Cycle','Intro INR','Renewal INR','Auto-Pay','Mandate','Status','Next Billing'],
+          (ADMIN_DATA.subscriptions || []).map(s => [s.order_id, s.razorpay_subscription_id, (pm[s.user_id]||{}).email, s.plan, s.billing_cycle, s.intro_rate_inr, s.renewal_rate_inr, s.autopay_enabled, s.razorpay_mandate_status, s.status, s.next_billing_at])
+        );
+      } else if (kind === 'verifications') {
+        downloadCsv(`anvakard-verifications-${stamp}.csv`,
+          ['ID Holder','Card Name','ID Type','Masked #','Doc Matched','Parse Method','3rd Party','Status','Verified At'],
+          (ADMIN_DATA.verifications || []).map(v => [v.id_holder_name, v.card_holder_name, v.id_type, v.id_number_masked, v.doc_name_matched, v.doc_parse_method, v.is_third_party, v.verification_status, v.verified_at])
+        );
+      } else if (kind === 'leads') {
+        downloadCsv(`anvakard-leads-${stamp}.csv`,
+          ['Name','Phone','Message','Card ID','Created At'],
+          (ADMIN_DATA.leads || []).map(l => [l.name, l.phone, l.message, l.card_id, l.created_at])
+        );
+      }
+    }
+
+    // Auto-restore session if saved in current tab
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedUrl = sessionStorage.getItem('ak_admin_url');
+      const savedKey = sessionStorage.getItem('ak_admin_key');
+      if (savedUrl) document.getElementById('api-url-input').value = savedUrl;
+      if (savedUrl && savedKey) {
+        API_BASE = savedUrl;
+        ADMIN_KEY = savedKey;
+        const ok = await loadAdminData(true);
+        if (ok) {
+          document.getElementById('login-gate').classList.add('hidden');
+          document.getElementById('admin-app').classList.remove('hidden');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
